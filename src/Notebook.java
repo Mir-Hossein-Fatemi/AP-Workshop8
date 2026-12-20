@@ -1,8 +1,10 @@
-import java.util.ArrayList;
 import java.io.Serializable;
+import java.util.ArrayList;
 
 public class Notebook implements Serializable {
-    private static final long serialVersionUID = 1L;    private ArrayList<Note> notes = new ArrayList<>();
+    private static final long serialVersionUID = 1L;
+
+    private ArrayList<Note> notes = new ArrayList<>();
 
     public boolean titleExists(String title) {
         for (Note note : notes) {
@@ -16,6 +18,10 @@ public class Notebook implements Serializable {
 
     public void addNote(Note note) {
         notes.add(note);
+    }
+
+    public void removeNote(int index) {
+        notes.remove(index);
     }
 
     public ArrayList<Note> getNotes() {

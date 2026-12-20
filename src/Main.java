@@ -1,5 +1,5 @@
-import java.util.Scanner;
 import java.io.IOException;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
@@ -12,7 +12,9 @@ public class Main {
             System.out.println("Could not load notes: " + e.getMessage());
             scanner.close();
             return;
-        }        String choice;
+        }
+
+        String choice;
 
         do {
             System.out.println("\n--- Notebook ---");
@@ -31,7 +33,7 @@ public class Main {
                     break;
 
                 case "2":
-                    System.out.println("Remove note will be added later.");
+                    removeNote(scanner, notebook);
                     break;
 
                 case "3":
@@ -77,6 +79,7 @@ public class Main {
         System.out.println("Enter /back on a new line to cancel.");
 
         StringBuilder content = new StringBuilder();
+        boolean firstLine = true;
 
         while (true) {
             String line = scanner.nextLine();
@@ -90,11 +93,12 @@ public class Main {
                 break;
             }
 
-            if (content.length() > 0) {
+            if (!firstLine) {
                 content.append("\n");
             }
 
             content.append(line);
+            firstLine = false;
         }
 
         if (content.toString().trim().isEmpty()) {
@@ -110,8 +114,54 @@ public class Main {
             System.out.println("Note added successfully.");
         } catch (IOException e) {
             System.out.println("Could not save note: " + e.getMessage());
-        }    }
+        }
+    }
 
+    public static void removeNote(Scanner scanner, Notebook notebook) {
+        if (notebook.getNotes().isEmpty()) {
+            System.out.println("There are no notes.");
+            return;
+        }
+
+        System.out.println("\n--- Notes ---");
+
+        for (int i = 0; i < notebook.getNotes().size(); i++) {
+            Note note = notebook.getNotes().get(i);
+
+            System.out.println(
+                    (i + 1) + ". " + note.getTitle()
+                            + " - " + note.getCreationDate()
+            );
+        }
+
+        System.out.print("Choose a note to remove (0 to go back): ");
+        String input = scanner.nextLine();
+
+        try {
+            int number = Integer.parseInt(input);
+
+            if (number == 0) {
+                return;
+            }
+
+            if (number < 1 || number > notebook.getNotes().size()) {
+                System.out.println("Invalid note number.");
+                return;
+            }
+
+            notebook.removeNote(number - 1);
+
+            try {
+                NotebookStorage.save(notebook);
+                System.out.println("Note removed successfully.");
+            } catch (IOException e) {
+                System.out.println("Could not save changes: " + e.getMessage());
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number.");
+        }
+    }
 
     public static void showNotes(Scanner scanner, Notebook notebook) {
         if (notebook.getNotes().isEmpty()) {
