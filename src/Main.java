@@ -1,4 +1,8 @@
+import java.io.File;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 public class Main {
@@ -41,7 +45,7 @@ public class Main {
                     break;
 
                 case "4":
-                    System.out.println("Export note will be added later.");
+                    exportNote(scanner, notebook);
                     break;
 
                 case "0":
@@ -199,6 +203,68 @@ public class Main {
 
             System.out.println("\n--- " + selectedNote.getTitle() + " ---");
             System.out.println(selectedNote.getContent());
+
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number.");
+        }
+    }
+
+    public static void exportNote(Scanner scanner, Notebook notebook) {
+        if (notebook.getNotes().isEmpty()) {
+            System.out.println("There are no notes.");
+            return;
+        }
+
+        System.out.println("\n--- Notes ---");
+
+        for (int i = 0; i < notebook.getNotes().size(); i++) {
+            Note note = notebook.getNotes().get(i);
+
+            System.out.println(
+                    (i + 1) + ". " + note.getTitle()
+                            + " - " + note.getCreationDate()
+            );
+        }
+
+        System.out.print("Choose a note to export (0 to go back): ");
+        String input = scanner.nextLine();
+
+        try {
+            int number = Integer.parseInt(input);
+
+            if (number == 0) {
+                return;
+            }
+
+            if (number < 1 || number > notebook.getNotes().size()) {
+                System.out.println("Invalid note number.");
+                return;
+            }
+
+            Note selectedNote = notebook.getNotes().get(number - 1);
+            String title = selectedNote.getTitle();
+
+            if (title.matches(".*[\\\\/:*?\"<>|].*")) {
+                System.out.println("This title is not valid for a file name.");
+                return;
+            }
+
+            File folder = new File("export");
+
+            if (!folder.exists() && !folder.mkdirs()) {
+                System.out.println("Could not create export folder.");
+                return;
+            }
+
+            File file = new File(folder, title + ".txt");
+
+            try (OutputStreamWriter writer = new OutputStreamWriter(
+                    new FileOutputStream(file), StandardCharsets.UTF_8)) {
+                writer.write(selectedNote.getContent());
+                System.out.println("Note exported to: " + file.getPath());
+            } catch (IOException e) {
+                System.out.println("Could not export note: " + e.getMessage());
+            }
 
         } catch (NumberFormatException e) {
             System.out.println("Please enter a valid number.");
