@@ -16,4 +16,8 @@ public class Notebook {
     public void addNote(Note note) {
         notes.add(note);
     }
+
+    public ArrayList<Note> getNotes() {
+        return notes;
+    }
 }
