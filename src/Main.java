@@ -1,10 +1,18 @@
 import java.util.Scanner;
+import java.io.IOException;
 
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        Notebook notebook = new Notebook();
-        String choice;
+        Notebook notebook;
+
+        try {
+            notebook = NotebookStorage.load();
+        } catch (IOException | ClassNotFoundException | ClassCastException e) {
+            System.out.println("Could not load notes: " + e.getMessage());
+            scanner.close();
+            return;
+        }        String choice;
 
         do {
             System.out.println("\n--- Notebook ---");
@@ -97,8 +105,12 @@ public class Main {
         Note note = new Note(title, content.toString());
         notebook.addNote(note);
 
-        System.out.println("Note added successfully.");
-    }
+        try {
+            NotebookStorage.save(notebook);
+            System.out.println("Note added successfully.");
+        } catch (IOException e) {
+            System.out.println("Could not save note: " + e.getMessage());
+        }    }
 
 
     public static void showNotes(Scanner scanner, Notebook notebook) {

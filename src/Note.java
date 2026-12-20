@@ -1,7 +1,7 @@
 import java.time.LocalDate;
-
-public class Note {
-    private String title;
+import java.io.Serializable;
+public class Note implements Serializable {
+    private static final long serialVersionUID = 1L;    private String title;
     private String content;
     private LocalDate creationDate;
 
